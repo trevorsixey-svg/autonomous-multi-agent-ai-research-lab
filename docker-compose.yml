@@ -1,0 +1,16 @@
+services:
+  research-lab:
+    build: .
+    ports:
+      - "8501:8501"
+      - "8000:8000"
+    environment:
+      RESEARCH_LAB_DB: /app/data/research_lab.db
+      AI_PROVIDER: local
+      OPENAI_MODEL: gpt-4o-mini
+    volumes:
+      - research-lab-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  research-lab-data:
