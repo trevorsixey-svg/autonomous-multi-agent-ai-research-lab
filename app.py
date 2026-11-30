@@ -1,5 +1,6 @@
-import copy
 """Streamlit interface for the Autonomous Research Lab."""
+
+import copy
 
 from io import BytesIO
 
