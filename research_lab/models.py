@@ -1,6 +1,6 @@
 """Validated data contracts shared by agents, API and user interface."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -39,7 +39,7 @@ class SourceRecord(BaseModel):
     abstract: str = ""
     provider: str
     source_type: Literal["scholarly", "local_document", "demo"]
-    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     is_demo: bool = False
 
 
@@ -70,7 +70,7 @@ class AgentEvent(BaseModel):
     status: Literal["completed", "warning", "failed"]
     summary: str
     duration_ms: int = Field(ge=0)
-    occurred_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    occurred_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ResearchReport(BaseModel):
@@ -80,7 +80,7 @@ class ResearchReport(BaseModel):
     question: str
     mode: Literal["demo", "live"]
     status: Literal["completed", "completed-with-warnings"]
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     plan: list[str] = Field(default_factory=list)
     executive_summary: str
     key_findings: list[str] = Field(default_factory=list)
