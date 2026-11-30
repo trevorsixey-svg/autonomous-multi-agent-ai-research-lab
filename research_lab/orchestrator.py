@@ -2,10 +2,10 @@
 
 from time import monotonic
 from typing import Any
-from typing_extensions import TypedDict
 from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
+from typing_extensions import TypedDict
 
 from research_lab.agents import (
     CitationAuditAgent,
