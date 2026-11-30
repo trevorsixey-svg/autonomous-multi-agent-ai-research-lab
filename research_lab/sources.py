@@ -2,7 +2,7 @@
 
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -69,7 +69,7 @@ class OpenAlexSource:
                     abstract=reconstruct_abstract(item.get("abstract_inverted_index")),
                     provider="OpenAlex",
                     source_type="scholarly",
-                    retrieved_at=datetime.now(timezone.utc),
+                    retrieved_at=datetime.now(UTC),
                     is_demo=False,
                 )
             )
@@ -85,7 +85,7 @@ def documents_to_sources(documents: list[LocalDocument]) -> list[SourceRecord]:
             abstract=document.content,
             provider="User-uploaded document",
             source_type="local_document",
-            retrieved_at=datetime.now(timezone.utc),
+            retrieved_at=datetime.now(UTC),
             is_demo=False,
         )
         for index, document in enumerate(documents, start=1)
@@ -127,7 +127,7 @@ def demo_sources() -> list[SourceRecord]:
             abstract=abstract,
             provider="Synthetic demonstration corpus",
             source_type="demo",
-            retrieved_at=datetime.now(timezone.utc),
+            retrieved_at=datetime.now(UTC),
             is_demo=True,
         )
         for index, (title, abstract) in enumerate(examples, start=1)
