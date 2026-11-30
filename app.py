@@ -1,7 +1,6 @@
 """Streamlit interface for the Autonomous Research Lab."""
 
 import copy
-
 from io import BytesIO
 
 import pandas as pd
@@ -13,7 +12,6 @@ from pypdf import PdfReader
 from research_lab.models import LocalDocument, ResearchReport, ResearchRequest
 from research_lab.orchestrator import run_research
 from research_lab.storage import RunStore
-
 
 # Branded Plotly template used by all analytical charts.
 _modern_template = copy.deepcopy(pio.templates["plotly_white"])
