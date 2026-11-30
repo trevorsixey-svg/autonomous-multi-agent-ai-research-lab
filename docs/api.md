@@ -37,3 +37,15 @@ Returns a full saved ResearchReport or HTTP 404 when the identifier is unknown.
 - HTTP 404: saved run does not exist.
 
 The API is unauthenticated in this reference implementation and should not be exposed publicly without access controls.
+
+
+## SaaS workspace integration
+
+The dedicated Next.js frontend consumes the same API routes:
+
+- GET /health — service readiness.
+- POST /research — submit a research question and optional local documents.
+- GET /runs?limit=50 — list saved reports.
+- GET /runs/{run_id} — retrieve the complete report, sources, evidence, claims, agent events and citation audit.
+
+The browser calls a same-origin Next.js proxy. Configure RESEARCH_API_URL on the frontend server to point to the FastAPI service.
