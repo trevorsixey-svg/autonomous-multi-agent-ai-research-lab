@@ -19,7 +19,7 @@ class ResearchPlannerAgent:
     def run(self, question: str) -> list[str]:
         return [
             f"Define the scope and key concepts in: {question}",
-            "Identify relevant scholarly literature and available source documents.",
+            "Conduct source discovery by identifying relevant scholarly literature and available source documents.",
             "Retrieve passages that directly address the research question.",
             "Review source traceability, evidence gaps and interpretation risks.",
             "Synthesize a concise, qualified answer with auditable source markers.",
