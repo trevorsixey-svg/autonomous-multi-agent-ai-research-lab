@@ -24,6 +24,33 @@ An extensible research workbench that coordinates specialised AI agents to plan 
 - **Interactive interfaces:** Streamlit research workbench and FastAPI REST service.
 - **Reproducible operation:** deterministic demo mode, automated tests, Docker support and GitHub Actions CI.
 
+
+## Premium SaaS frontend
+
+The dedicated Next.js application in **frontend/** provides a multi-agent research workspace alongside the existing Streamlit interface. It connects to the same FastAPI service and LangGraph workflow.
+
+### Local development
+
+Start the API from the repository root:
+
+    python -m pip install -r requirements-dev.txt
+    uvicorn research_lab.api:app --reload --host 127.0.0.1 --port 8000
+
+In another terminal:
+
+    cd frontend
+    npm install
+    cp .env.example .env.local
+    npm run dev
+
+Open http://localhost:3000. Set RESEARCH_API_URL in frontend/.env.local to the FastAPI base URL. The Next.js server proxies API requests.
+
+### Production deployment
+
+Deploy frontend/ as a separate Next.js application. Use frontend as the root directory and configure RESEARCH_API_URL to the HTTPS FastAPI service URL. See frontend/README.md.
+
+The existing Streamlit application remains available as the original research interface.
+
 ## Agent workflow
 
 Research question → Research Planner → Discovery Agent → Evidence Retrieval Agent → Critical Reviewer → Synthesis Agent → Citation Auditor → Persistent Research Report
