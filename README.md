@@ -1,6 +1,12 @@
 # AUTONOMOUS RESEARCH LAB
 ### Multi-Agent AI Research & Evidence Intelligence Platform
 
+<p>
+  <a href="https://autonomous-multi-agent-ai-research-lab-duf6guwddhqxlem6hvuzvq.streamlit.app/"><img src="https://img.shields.io/badge/Live%20Application-Open-16877F?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Streamlit application"></a>
+  <a href="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions"><img src="https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
+</p>
+
+
 An extensible research workbench that coordinates specialised AI agents to plan a research question, discover scholarly literature, retrieve relevant passages, review evidence traceability, synthesise findings and audit citations.
 
 > **Research integrity first:** the default demonstration mode uses explicitly synthetic records. It never presents those records as real publications. Live scholarly discovery uses the public OpenAlex works API. Retrieved metadata and excerpts are research aids, not proof that a claim is correct.
