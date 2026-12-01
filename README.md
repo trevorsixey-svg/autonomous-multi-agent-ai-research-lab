@@ -25,6 +25,8 @@ An extensible research workbench that coordinates specialised AI agents to plan 
 - **Evidence traceability:** each extracted passage is linked to its originating source record.
 - **Critical review:** identify missing evidence, interpretation risks and limitations before synthesis.
 - **Citation auditing:** validate in-report source markers against the retrieved source register and distinguish scholarly metadata from user-uploaded documents.
+- **Research report exports:** generate print-ready HTML or complete JSON reports with source registers, evidence passages, reviewed claims, limitations and citation-audit details.
+- **Comparative research review:** compare two saved runs across source mix, evidence volume, claim traceability and workflow-completeness indicators.
 - **Persistent research history:** SQLite stores reports and agent events across application restarts.
 - **Interactive interfaces:** Streamlit research workbench and FastAPI REST service.
 - **Reproducible operation:** deterministic demo mode, automated tests, Docker support and GitHub Actions CI.

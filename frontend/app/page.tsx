@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback,useEffect,useState,type FormEvent,type ReactNode } from "react";
+import { useCallback,useEffect,useMemo,useState,type FormEvent,type ReactNode } from "react";
 import {
   AlertCircle,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronRight,Clock3,Command,
   FileCheck2,FileSearch,FileText,FlaskConical,History,Library,Menu,Network,RefreshCw,
@@ -40,6 +40,15 @@ export default function ResearchWorkspace(){
  const [mode,setMode]=useState<Mode>("checking");
  const [runs,setRuns]=useState<Data[]>([]);
  const [report,setReport]=useState<Report|null>(null);
+ const [runSearch,setRunSearch]=useState("");
+ const [runModeFilter,setRunModeFilter]=useState("all");
+ const [runStatusFilter,setRunStatusFilter]=useState("all");
+ const [compareA,setCompareA]=useState("");
+ const [compareB,setCompareB]=useState("");
+ const [comparisonReports,setComparisonReports]=useState<Report[]>([]);
+ const [comparisonBusy,setComparisonBusy]=useState(false);
+ const [sourceSearch,setSourceSearch]=useState("");
+ const [sourceTypeFilter,setSourceTypeFilter]=useState("all");
  const [question,setQuestion]=useState("How do digital financial services influence smallholder farmers’ access to agricultural markets and resilience?");
  const [researchMode,setResearchMode]=useState<"demo"|"live">("demo");
  const [maxSources,setMaxSources]=useState(8);
@@ -50,8 +59,12 @@ export default function ResearchWorkspace(){
  const [error,setError]=useState("");
 
  const loadRuns=useCallback(async()=>{
-  try{setRuns(await apiRequest<Data[]>("runs?limit=50"));}
-  catch{setRuns([]);}
+  try{
+   const result=await apiRequest<Data[]>("runs?limit=100");
+   setRuns(result);
+   setCompareA(current=>current||result[0]?.run_id||"");
+   setCompareB(current=>current||result[1]?.run_id||"");
+  }catch{setRuns([]);}
  },[]);
  const checkService=useCallback(async()=>{
   try{const health=await apiRequest<Data>("health");if(health.status==="ok"){setMode("connected");await loadRuns();}}
@@ -86,12 +99,92 @@ export default function ResearchWorkspace(){
   setError("");setNotice("");await checkService();await loadRuns();setNotice("Research workspace refreshed.");
  }
 
+ async function compareResearchRuns(){
+  if(!compareA||!compareB||compareA===compareB){
+   setError("Choose two different saved research runs to compare.");
+   return;
+  }
+  setComparisonBusy(true);setError("");setNotice("");
+  try{
+   const [left,right]=await Promise.all([
+    apiRequest<Report>("runs/"+encodeURIComponent(compareA)),
+    apiRequest<Report>("runs/"+encodeURIComponent(compareB))
+   ]);
+   setComparisonReports([left,right]);
+   setNotice("Research reports loaded for side-by-side comparison.");
+  }catch(e){setError(e instanceof Error?e.message:"Unable to compare research runs.");}
+  finally{setComparisonBusy(false);}
+ }
+
+ function exportReport(format:"html"|"json"){
+  if(!report)return;
+  const filename="research-report-"+String(report.run_id||"latest");
+  if(format==="json"){
+   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob);
+   const anchor=document.createElement("a");anchor.href=url;anchor.download=filename+".json";anchor.click();URL.revokeObjectURL(url);
+   setNotice("Complete research report exported as JSON.");
+   return;
+  }
+  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>{
+   if(char==="&")return "&amp;";
+   if(char==="<")return "&lt;";
+   if(char===">")return "&gt;";
+   if(char==='"')return "&quot;";
+   return "&#39;";
+  });
+  const safeUrl=(value:unknown)=>{
+   try{const parsed=new URL(String(value));return parsed.protocol==="https:"||parsed.protocol==="http:"?parsed.href:"";}
+   catch{return "";}
+  };
+  const sourceRows=(report.sources||[]).map((source:Data)=>"<tr><td>"+esc(source.title)+"</td><td>"+esc((source.authors||[]).join(", "))+"</td><td>"+esc(source.year)+"</td><td>"+esc(source.source_type)+"</td><td>"+(safeUrl(source.url)?"<a href='"+esc(safeUrl(source.url))+"'>Open source</a>":"—")+"</td></tr>").join("");
+  const findings=(report.key_findings||[]).map((item:string)=>"<li>"+esc(item)+"</li>").join("");
+  const evidenceRows=(report.evidence||[]).map((item:Data)=>"<article><h3>"+esc(item.evidence_id)+" · "+esc(item.source_id)+"</h3><p>"+esc(item.excerpt)+"</p><small>Relevance "+esc((Number(item.relevance_score)*100).toFixed(0))+"% · "+esc(item.source_locator||"Source locator unavailable")+"</small></article>").join("");
+  const claimRows=(report.claims||[]).map((item:Data)=>"<article><h3>"+esc(item.claim_id)+" · "+esc(item.traceability_status)+"</h3><p>"+esc(item.text)+"</p><small>Evidence: "+esc((item.evidence_ids||[]).join(", ")||"None linked")+"</small><p>"+esc(item.reviewer_note||"")+"</p></article>").join("");
+  const limitations=(report.limitations||[]).map((item:string)=>"<li>"+esc(item)+"</li>").join("");
+  const html="<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(report.question)+"</title><style>body{font-family:Inter,Arial,sans-serif;max-width:1000px;margin:40px auto;padding:0 24px;color:#24213a;line-height:1.65}header{padding:28px;border-radius:18px;background:#292449;color:white}header p{color:#e0dcf4}h1{font-size:30px;line-height:1.2}h2{margin-top:34px;border-bottom:1px solid #e6e2eb;padding-bottom:8px}h3{font-size:15px;margin-bottom:5px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ece9f0;vertical-align:top}article{padding:14px;margin:10px 0;border:1px solid #e6e2eb;border-radius:12px;background:#fff}small{color:#77738a}a{color:#6755bf}.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#e0dcf4}.summary{white-space:pre-wrap}</style></head><body><header><div>AUTONOMOUS RESEARCH LAB · EVIDENCE INTELLIGENCE</div><h1>"+esc(report.question)+"</h1><div class='meta'><span>Mode: "+esc(report.mode)+"</span><span>Status: "+esc(report.status)+"</span><span>Workflow score: "+esc(report.quality_score)+"/100</span><span>Generated: "+esc(report.generated_at)+"</span></div></header><h2>Executive summary</h2><p class='summary'>"+esc(report.executive_summary)+"</p><h2>Key findings</h2><ol>"+findings+"</ol><h2>Source register</h2><table><thead><tr><th>Source</th><th>Authors</th><th>Year</th><th>Type</th><th>Record</th></tr></thead><tbody>"+sourceRows+"</tbody></table><h2>Evidence passages</h2>"+evidenceRows+"<h2>Reviewed claims</h2>"+claimRows+"<h2>Limitations</h2><ul>"+limitations+"</ul><h2>Citation audit</h2><pre>"+esc(JSON.stringify(report.citation_audit||{},null,2))+"</pre><footer>Automated traceability is not independent source verification. Human appraisal and source checking remain essential.</footer></body></html>";
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");anchor.href=url;anchor.download=filename+".html";anchor.click();URL.revokeObjectURL(url);
+  setNotice("Print-ready research report exported as HTML.");
+ }
+
  const sources=report?.sources||[];
  const evidence=report?.evidence||[];
  const claims=report?.claims||[];
  const events=report?.agent_events||[];
  const audit=report?.citation_audit||{};
  const lastRun=runs[0];
+ const filteredRuns=useMemo(()=>runs.filter(run=>{
+  const term=runSearch.trim().toLowerCase();
+  const matchesSearch=!term||String(run.question||"").toLowerCase().includes(term)||String(run.run_id||"").toLowerCase().includes(term);
+  const matchesMode=runModeFilter==="all"||run.mode===runModeFilter;
+  const matchesStatus=runStatusFilter==="all"||run.status===runStatusFilter;
+  return matchesSearch&&matchesMode&&matchesStatus;
+ }),[runs,runSearch,runModeFilter,runStatusFilter]);
+ const filteredSources=useMemo(()=>sources.filter((source:Data)=>{
+  const term=sourceSearch.trim().toLowerCase();
+  const matchesSearch=!term||[source.title,source.provider,source.doi,(source.authors||[]).join(" ")].some(value=>String(value||"").toLowerCase().includes(term));
+  return matchesSearch&&(sourceTypeFilter==="all"||source.source_type===sourceTypeFilter);
+ }),[sources,sourceSearch,sourceTypeFilter]);
+ const comparisonStats=useMemo(()=>comparisonReports.map(item=>{
+  const sourceRows=item.sources||[];
+  const claimRows=item.claims||[];
+  const traceable=claimRows.filter((claim:Data)=>claim.traceability_status==="traceable").length;
+  return {
+   run_id:item.run_id,
+   question:item.question,
+   quality:Number(item.quality_score||0),
+   sources:sourceRows.length,
+   scholarly:sourceRows.filter((source:Data)=>source.source_type==="scholarly").length,
+   demo:sourceRows.filter((source:Data)=>source.source_type==="demo"||source.is_demo).length,
+   evidence:(item.evidence||[]).length,
+   claims:claimRows.length,
+   traceable,
+   traceabilityRate:claimRows.length?100*traceable/claimRows.length:0,
+   invalidMarkers:(item.citation_audit?.invalid_source_markers||[]).length
+  };
+ }),[comparisonReports]);
  const navGroups=["WORKSPACE","EVIDENCE","QUALITY"];
 
  return <div className="shell">
@@ -110,7 +203,7 @@ export default function ResearchWorkspace(){
     {error&&<div className="notice error" style={{marginBottom:11}}>{error}</div>}{notice&&<div className="notice" style={{marginBottom:11}}>{notice}</div>}
 
     {page==="Research Desk"&&<>
-     <Heading kicker="01 / RESEARCH OPERATIONS" title="Research desk" copy="A clear view of your latest research run, agent workflow and evidence register." action={<button className="button" onClick={()=>setPage("New Research")}><Sparkles size={13}/>Start research</button>}/>
+     <Heading kicker="01 / RESEARCH OPERATIONS" title="Research desk" copy="A clear view of your latest research run, agent workflow and evidence register." action={<div className="research-actions">{report&&<><button className="ghost" onClick={()=>exportReport("html")}><FileText size={12}/>Export HTML</button><button className="ghost" onClick={()=>exportReport("json")}><FileCheck2 size={12}/>Export JSON</button></>}<button className="button" onClick={()=>setPage("New Research")}><Sparkles size={13}/>Start research</button></div>}/>
      <div className="metrics">
       <Metric label="Saved research runs" value={mode==="connected"?String(runs.length):"—"} note="Persistent SQLite archive" icon={History}/>
       <Metric label="Sources in current report" value={report?String(sources.length):"—"} note="Scholarly, document or demo records" icon={BookOpen}/>
@@ -170,13 +263,46 @@ export default function ResearchWorkspace(){
     </>}
 
     {page==="Run History"&&<>
-     <Heading kicker="03 / RESEARCH ARCHIVE" title="Run history" copy="Browse saved research reports and reopen the complete agent execution record." action={<button className="ghost" onClick={()=>void loadRuns()}><RefreshCw size={12}/>Refresh history</button>}/>
-     <div className="panel"><div className="panel-head"><div><div className="panel-title">Persistent research archive</div><div className="panel-sub">SQLite-backed reports and workflow metadata</div></div><span className="tag">{runs.length} RUNS</span></div><div className="table-wrap"><table className="table"><thead><tr><th>RESEARCH QUESTION</th><th>MODE</th><th>STATUS</th><th>QUALITY</th><th>CREATED</th><th></th></tr></thead><tbody>{runs.map(run=><tr key={run.run_id}><td style={{maxWidth:440,whiteSpace:"normal"}}>{run.question}</td><td>{run.mode}</td><td><Badge tone={run.status==="completed"?"good":"warning"}>{run.status}</Badge></td><td>{Number(run.quality_score).toFixed(1)}/100</td><td>{new Date(run.created_at).toLocaleString()}</td><td><button className="ghost" onClick={()=>void openRun(run.run_id)}>Open report</button></td></tr>)}</tbody></table></div>{!runs.length&&<div className="empty">No saved reports. Start a research run to build your archive.</div>}</div>
+     <Heading kicker="03 / RESEARCH ARCHIVE" title="Run history" copy="Search, filter and reopen saved reports. Compare two completed runs to inspect changes in source coverage, evidence volume and traceability." action={<button className="ghost" onClick={()=>void loadRuns()}><RefreshCw size={12}/>Refresh history</button>}/>
+     <div className="panel">
+      <div className="panel-head"><div><div className="panel-title">Persistent research archive</div><div className="panel-sub">SQLite-backed reports and workflow metadata</div></div><span className="tag">{filteredRuns.length} / {runs.length} RUNS</span></div>
+      <div className="formgrid research-filters">
+       <div><label className="label">SEARCH REPORTS</label><input className="field" value={runSearch} onChange={e=>setRunSearch(e.target.value)} placeholder="Search question or run ID"/></div>
+       <div><label className="label">DISCOVERY MODE</label><select className="field" value={runModeFilter} onChange={e=>setRunModeFilter(e.target.value)}><option value="all">All modes</option><option value="demo">Demo</option><option value="live">Live</option></select></div>
+       <div><label className="label">STATUS</label><select className="field" value={runStatusFilter} onChange={e=>setRunStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="completed">Completed</option><option value="failed">Failed</option></select></div>
+      </div>
+      <div className="table-wrap"><table className="table"><thead><tr><th>RESEARCH QUESTION</th><th>MODE</th><th>STATUS</th><th>QUALITY</th><th>CREATED</th><th></th></tr></thead><tbody>{filteredRuns.map(run=><tr key={run.run_id}><td style={{maxWidth:440,whiteSpace:"normal"}}>{run.question}</td><td>{run.mode}</td><td><Badge tone={run.status==="completed"?"good":"warning"}>{run.status}</Badge></td><td>{Number(run.quality_score).toFixed(1)}/100</td><td>{new Date(run.created_at).toLocaleString()}</td><td><button className="ghost" onClick={()=>void openRun(run.run_id)}>Open report</button></td></tr>)}</tbody></table></div>
+      {!filteredRuns.length&&<div className="empty">{runs.length?"No saved reports match these filters.":"No saved reports. Start a research run to build your archive."}</div>}
+     </div>
+     <section className="panel" style={{marginTop:13}}>
+      <div className="panel-head"><div><div className="panel-title">Compare research runs</div><div className="panel-sub">Compare source coverage, evidence volume, claim traceability and audit outcomes side by side.</div></div><span className="tag">TWO-RUN ANALYSIS</span></div>
+      <div className="formgrid research-compare-form">
+       <div><label className="label">FIRST REPORT</label><select className="field" value={compareA} onChange={e=>setCompareA(e.target.value)}><option value="">Select report</option>{runs.map(run=><option key={run.run_id} value={run.run_id}>{run.question.slice(0,95)} · {run.mode}</option>)}</select></div>
+       <div><label className="label">SECOND REPORT</label><select className="field" value={compareB} onChange={e=>setCompareB(e.target.value)}><option value="">Select report</option>{runs.map(run=><option key={run.run_id} value={run.run_id}>{run.question.slice(0,95)} · {run.mode}</option>)}</select></div>
+       <div className="research-compare-action"><button className="button" onClick={()=>void compareResearchRuns()} disabled={comparisonBusy||!compareA||!compareB||compareA===compareB}>{comparisonBusy?"Loading reports…":"Compare selected runs"}</button></div>
+      </div>
+      {comparisonStats.length===2&&<div className="research-comparison">
+       <div className="grid2">{comparisonStats.map((item,index)=><div className="comparison-card" key={item.run_id}><div className="panel-head"><Badge>{index===0?"REPORT A":"REPORT B"}</Badge><span className="source-meta">{item.run_id}</span></div><div className="comparison-question">{item.question}</div><div className="comparison-metrics"><div><span>QUALITY SCORE</span><strong>{item.quality.toFixed(1)}/100</strong></div><div><span>SOURCES</span><strong>{item.sources}</strong></div><div><span>EVIDENCE</span><strong>{item.evidence}</strong></div><div><span>TRACEABLE CLAIMS</span><strong>{item.traceable}/{item.claims}</strong></div></div></div>)}</div>
+       <div className="table-wrap" style={{marginTop:12}}><table className="table"><thead><tr><th>COMPARISON DIMENSION</th><th>REPORT A</th><th>REPORT B</th><th>DIFFERENCE (B − A)</th></tr></thead><tbody>
+        {[
+         ["Workflow score",comparisonStats[0].quality,comparisonStats[1].quality],
+         ["Total sources",comparisonStats[0].sources,comparisonStats[1].sources],
+         ["Scholarly sources",comparisonStats[0].scholarly,comparisonStats[1].scholarly],
+         ["Demo sources",comparisonStats[0].demo,comparisonStats[1].demo],
+         ["Evidence passages",comparisonStats[0].evidence,comparisonStats[1].evidence],
+         ["Claims reviewed",comparisonStats[0].claims,comparisonStats[1].claims],
+         ["Traceability rate (%)",comparisonStats[0].traceabilityRate,comparisonStats[1].traceabilityRate],
+         ["Invalid citation markers",comparisonStats[0].invalidMarkers,comparisonStats[1].invalidMarkers]
+        ].map((row,index)=><tr key={index}><td>{row[0]}</td><td>{Number(row[1]).toFixed(index===0||index===6?1:0)}</td><td>{Number(row[2]).toFixed(index===0||index===6?1:0)}</td><td>{(Number(row[2])-Number(row[1])>0?"+":"")+(Number(row[2])-Number(row[1])).toFixed(index===0||index===6?1:0)}</td></tr>)}
+       </tbody></table></div>
+       <div className="notice" style={{marginTop:10}}>A higher workflow score or greater evidence count does not establish stronger scientific validity. Review source quality, methodological fit and the actual support each passage provides for its linked claims.</div>
+      </div>}
+     </section>
     </>}
 
     {page==="Source Library"&&<>
      <Heading kicker="04 / SOURCE REGISTER" title="Source library" copy="Inspect the source metadata associated with the current report. Source records retain provider and provenance information."/>
-     {report?<><div className="metrics"><Metric label="Registered sources" value={String(sources.length)} note="Current research report" icon={BookOpen}/><Metric label="Scholarly records" value={String(sources.filter((s:Data)=>s.source_type==="scholarly").length)} note="External scholarly metadata" icon={Library}/><Metric label="Local documents" value={String(sources.filter((s:Data)=>s.source_type==="local_document").length)} note="Researcher-provided material" icon={FileText}/><Metric label="Demo records" value={String(sources.filter((s:Data)=>s.source_type==="demo").length)} note="Synthetic demonstration entries" icon={FlaskConical}/></div><div className="grid2" style={{marginTop:13}}>{sources.map((source:Data)=><div className="source-card" key={source.source_id}><div className="panel-head"><Badge tone={source.is_demo?"warning":"good"}>{source.source_type}</Badge><span className="source-meta">{source.year||"Year unavailable"}</span></div><div className="source-title">{source.title}</div><div className="source-meta">{(source.authors||[]).join(", ")||"Author metadata unavailable"} · {source.provider}</div>{source.doi&&<div className="source-meta">DOI: {source.doi}</div>}{source.url&&<a className="source-link" href={source.url} target="_blank" rel="noreferrer">Open source record ↗</a>}</div>)}</div></>:<div className="empty">Load or create a research report to inspect its source register.</div>}
+     {report?<><div className="metrics"><Metric label="Registered sources" value={String(sources.length)} note="Current research report" icon={BookOpen}/><Metric label="Scholarly records" value={String(sources.filter((s:Data)=>s.source_type==="scholarly").length)} note="External scholarly metadata" icon={Library}/><Metric label="Local documents" value={String(sources.filter((s:Data)=>s.source_type==="local_document").length)} note="Researcher-provided material" icon={FileText}/><Metric label="Demo records" value={String(sources.filter((s:Data)=>s.source_type==="demo").length)} note="Synthetic demonstration entries" icon={FlaskConical}/></div><div className="panel" style={{marginTop:13}}><div className="formgrid source-filters"><div><label className="label">SEARCH SOURCES</label><input className="field" value={sourceSearch} onChange={e=>setSourceSearch(e.target.value)} placeholder="Title, author, DOI or provider"/></div><div><label className="label">SOURCE TYPE</label><select className="field" value={sourceTypeFilter} onChange={e=>setSourceTypeFilter(e.target.value)}><option value="all">All source types</option><option value="scholarly">Scholarly</option><option value="local_document">Local document</option><option value="demo">Demo</option></select></div></div><div className="panel-sub">{filteredSources.length} of {sources.length} source records shown</div></div><div className="grid2" style={{marginTop:13}}>{filteredSources.map((source:Data)=><div className="source-card" key={source.source_id}><div className="panel-head"><Badge tone={source.is_demo?"warning":"good"}>{source.source_type}</Badge><span className="source-meta">{source.year||"Year unavailable"}</span></div><div className="source-title">{source.title}</div><div className="source-meta">{(source.authors||[]).join(", ")||"Author metadata unavailable"} · {source.provider}</div>{source.doi&&<div className="source-meta">DOI: {source.doi}</div>}{source.url&&<a className="source-link" href={source.url} target="_blank" rel="noreferrer">Open source record ↗</a>}</div>)}</div></>:<div className="empty">Load or create a research report to inspect its source register.</div>}
     </>}
 
     {page==="Evidence Review"&&<>

@@ -35,3 +35,12 @@ Deploy frontend/ as a separate Next.js application. Use frontend as the root dir
 ## Research integrity
 
 Demo mode is explicitly labelled and uses synthetic demonstration records. Live mode queries OpenAlex through the existing backend. The local text provider requires no paid API key; optional model-assisted synthesis remains controlled by the backend configuration. Quality scores are workflow-completeness indicators, not measures of factual accuracy or scientific truth.
+
+
+## Research report exports and comparison
+
+The Research Desk can export the current report as a print-ready HTML document or complete JSON record. HTML exports include the executive summary, key findings, source register, evidence excerpts, reviewed claims, limitations and citation-audit details. Source links are restricted to HTTP(S) destinations and report text is HTML-escaped.
+
+Run History supports search and filters for discovery mode and status. The comparison workspace loads two saved reports and compares workflow scores, source mix, evidence volume, claim traceability and invalid citation markers. These are workflow-completeness indicators; a larger source or evidence count does not establish stronger scientific validity.
+
+The Source Library can be searched by title, author, DOI or provider and filtered by source type.
