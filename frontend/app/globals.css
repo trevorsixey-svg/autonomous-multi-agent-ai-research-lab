@@ -14,3 +14,20 @@
 @media(max-width:1100px){.sidebar{width:220px}.main{width:calc(100% - 220px);margin-left:220px;padding:0 20px 28px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.report-grid{grid-template-columns:1fr}}
 @media(max-width:800px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:252px}.sidebar.open{transform:translateX(0)}.main{width:100%;margin-left:0;padding:0 15px 24px}.mobile-menu{display:inline-flex}.topbar{height:60px;margin-bottom:17px}.grid3{grid-template-columns:1fr}.hero{padding:21px 18px}}
 @media(max-width:520px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:11px}.metric-value{font-size:21px}.formgrid{grid-template-columns:1fr}.connection{font-size:7px;padding:6px 8px}.foot{flex-direction:column}}
+
+
+/* Research Lab: report exports, run comparison and source discovery filters */
+.research-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.research-filters{grid-template-columns:1.5fr 1fr 1fr;margin-bottom:14px}
+.research-compare-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.research-compare-action{display:flex;align-items:end}
+.research-comparison{margin-top:14px}
+.comparison-card{min-width:0;padding:15px;border:1px solid #e5e0ef;border-radius:14px;background:linear-gradient(145deg,#fff,#faf9ff)}
+.comparison-question{color:#30294a;font-size:11px;font-weight:750;line-height:1.6;min-height:48px}
+.comparison-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.comparison-metrics>div{padding:10px;border:1px solid #eeeaf5;border-radius:10px;background:#f7f5fc}
+.comparison-metrics span{display:block;color:#8a849d;font-size:7px;font-weight:850;letter-spacing:.1em}
+.comparison-metrics strong{display:block;color:#30294a;font-size:17px;margin-top:5px}
+.source-filters{grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr);margin-bottom:9px}
+@media(max-width:1000px){.research-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.research-compare-form{grid-template-columns:repeat(2,minmax(0,1fr))}.research-compare-action{grid-column:1/-1}}
+@media(max-width:720px){.research-actions{justify-content:flex-start}.research-filters,.research-compare-form,.source-filters{grid-template-columns:1fr}.comparison-question{min-height:0}}
