@@ -126,7 +126,13 @@ export default function ResearchWorkspace(){
    setNotice("Complete research report exported as JSON.");
    return;
   }
-  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));
+  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>{
+   if(char==="&")return "&amp;";
+   if(char==="<")return "&lt;";
+   if(char===">")return "&gt;";
+   if(char==='"')return "&quot;";
+   return "&#39;";
+  });
   const safeUrl=(value:unknown)=>{
    try{const parsed=new URL(String(value));return parsed.protocol==="https:"||parsed.protocol==="http:"?parsed.href:"";}
    catch{return "";}
