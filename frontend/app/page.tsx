@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback,useEffect,useState,type FormEvent,type ReactNode } from "react";
+import { useCallback,useEffect,useMemo,useState,type FormEvent,type ReactNode } from "react";
 import {
   AlertCircle,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronRight,Clock3,Command,
   FileCheck2,FileSearch,FileText,FlaskConical,History,Library,Menu,Network,RefreshCw,
@@ -40,6 +40,15 @@ export default function ResearchWorkspace(){
  const [mode,setMode]=useState<Mode>("checking");
  const [runs,setRuns]=useState<Data[]>([]);
  const [report,setReport]=useState<Report|null>(null);
+ const [runSearch,setRunSearch]=useState("");
+ const [runModeFilter,setRunModeFilter]=useState("all");
+ const [runStatusFilter,setRunStatusFilter]=useState("all");
+ const [compareA,setCompareA]=useState("");
+ const [compareB,setCompareB]=useState("");
+ const [comparisonReports,setComparisonReports]=useState<Report[]>([]);
+ const [comparisonBusy,setComparisonBusy]=useState(false);
+ const [sourceSearch,setSourceSearch]=useState("");
+ const [sourceTypeFilter,setSourceTypeFilter]=useState("all");
  const [question,setQuestion]=useState("How do digital financial services influence smallholder farmers’ access to agricultural markets and resilience?");
  const [researchMode,setResearchMode]=useState<"demo"|"live">("demo");
  const [maxSources,setMaxSources]=useState(8);
@@ -50,8 +59,12 @@ export default function ResearchWorkspace(){
  const [error,setError]=useState("");
 
  const loadRuns=useCallback(async()=>{
-  try{setRuns(await apiRequest<Data[]>("runs?limit=50"));}
-  catch{setRuns([]);}
+  try{
+   const result=await apiRequest<Data[]>("runs?limit=100");
+   setRuns(result);
+   setCompareA(current=>current||result[0]?.run_id||"");
+   setCompareB(current=>current||result[1]?.run_id||"");
+  }catch{setRuns([]);}
  },[]);
  const checkService=useCallback(async()=>{
   try{const health=await apiRequest<Data>("health");if(health.status==="ok"){setMode("connected");await loadRuns();}}
@@ -86,12 +99,68 @@ export default function ResearchWorkspace(){
   setError("");setNotice("");await checkService();await loadRuns();setNotice("Research workspace refreshed.");
  }
 
+ async function compareResearchRuns(){
+  if(!compareA||!compareB||compareA===compareB){
+   setError("Choose two different saved research runs to compare.");
+   return;
+  }
+  setComparisonBusy(true);setError("");setNotice("");
+  try{
+   const [left,right]=await Promise.all([
+    apiRequest<Report>("runs/"+encodeURIComponent(compareA)),
+    apiRequest<Report>("runs/"+encodeURIComponent(compareB))
+   ]);
+   setComparisonReports([left,right]);
+   setNotice("Research reports loaded for side-by-side comparison.");
+  }catch(e){setError(e instanceof Error?e.message:"Unable to compare research runs.");}
+  finally{setComparisonBusy(false);}
+ }
+
+ function exportReport(format:"html"|"json"){
+  if(!report)return;
+  const filename="research-report-"+String(report.run_id||"latest");
+  if(format==="json"){
+   const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob);
+   const anchor=document.createElement("a");anchor.href=url;anchor.download=filename+".json";anchor.click();URL.revokeObjectURL(url);
+   setNotice("Complete research report exported as JSON.");
+   return;
+  }
+  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]||char));
+  const safeUrl=(value:unknown)=>{
+   try{const parsed=new URL(String(value));return parsed.protocol==="https:"||parsed.protocol==="http:"?parsed.href:"";}
+   catch{return "";}
+  };
+  const sourceRows=(report.sources||[]).map((source:Data)=>"<tr><td>"+esc(source.title)+"</td><td>"+esc((source.authors||[]).join(", "))+"</td><td>"+esc(source.year)+"</td><td>"+esc(source.source_type)+"</td><td>"+(safeUrl(source.url)?"<a href=\\""+esc(safeUrl(source.url))+"\\">Open source</a>":"—")+"</td></tr>").join("");
+  const findings=(report.key_findings||[]).map((item:string)=>"<li>"+esc(item)+"</li>").join("");
+  const evidenceRows=(report.evidence||[]).map((item:Data)=>"<article><h3>"+esc(item.evidence_id)+" · "+esc(item.source_id)+"</h3><p>"+esc(item.excerpt)+"</p><small>Relevance "+esc((Number(item.relevance_score)*100).toFixed(0))+"% · "+esc(item.source_locator||"Source locator unavailable")+"</small></article>").join("");
+  const claimRows=(report.claims||[]).map((item:Data)=>"<article><h3>"+esc(item.claim_id)+" · "+esc(item.traceability_status)+"</h3><p>"+esc(item.text)+"</p><small>Evidence: "+esc((item.evidence_ids||[]).join(", ")||"None linked")+"</small><p>"+esc(item.reviewer_note||"")+"</p></article>").join("");
+  const limitations=(report.limitations||[]).map((item:string)=>"<li>"+esc(item)+"</li>").join("");
+  const html="<!doctype html><html lang=\\"en\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title>"+esc(report.question)+"</title><style>body{font-family:Inter,Arial,sans-serif;max-width:1000px;margin:40px auto;padding:0 24px;color:#24213a;line-height:1.65}header{padding:28px;border-radius:18px;background:#292449;color:white}header p{color:#e0dcf4}h1{font-size:30px;line-height:1.2}h2{margin-top:34px;border-bottom:1px solid #e6e2eb;padding-bottom:8px}h3{font-size:15px;margin-bottom:5px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ece9f0;vertical-align:top}article{padding:14px;margin:10px 0;border:1px solid #e6e2eb;border-radius:12px;background:#fff}small{color:#77738a}a{color:#6755bf}.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#e0dcf4}.summary{white-space:pre-wrap}</style></head><body><header><div> AUTONOMOUS RESEARCH LAB · EVIDENCE INTELLIGENCE</div><h1>"+esc(report.question)+"</h1><div class=\\"meta\\"><span>Mode: "+esc(report.mode)+"</span><span>Status: "+esc(report.status)+"</span><span>Workflow score: "+esc(report.quality_score)+"/100</span><span>Generated: "+esc(report.generated_at)+"</span></div></header><h2>Executive summary</h2><p class=\\"summary\\">"+esc(report.executive_summary)+"</p><h2>Key findings</h2><ol>"+findings+"</ol><h2>Source register</h2><table><thead><tr><th>Source</th><th>Authors</th><th>Year</th><th>Type</th><th>Record</th></tr></thead><tbody>"+sourceRows+"</tbody></table><h2>Evidence passages</h2>"+evidenceRows+"<h2>Reviewed claims</h2>"+claimRows+"<h2>Limitations</h2><ul>"+limitations+"</ul><h2>Citation audit</h2><pre>"+esc(JSON.stringify(report.citation_audit||{},null,2))+"</pre><footer>Automated traceability is not independent source verification. Human appraisal and source checking remain essential.</footer></body></html>";
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");anchor.href=url;anchor.download=filename+".html";anchor.click();URL.revokeObjectURL(url);
+  setNotice("Print-ready research report exported as HTML.");
+ }
+
  const sources=report?.sources||[];
  const evidence=report?.evidence||[];
  const claims=report?.claims||[];
  const events=report?.agent_events||[];
  const audit=report?.citation_audit||{};
  const lastRun=runs[0];
+ const filteredRuns=useMemo(()=>runs.filter(run=>{
+  const term=runSearch.trim().toLowerCase();
+  const matchesSearch=!term||String(run.question||"").toLowerCase().includes(term)||String(run.run_id||"").toLowerCase().includes(term);
+  const matchesMode=runModeFilter==="all"||run.mode===runModeFilter;
+  const matchesStatus=runStatusFilter==="all"||run.status===runStatusFilter;
+  return matchesSearch&&matchesMode&&matchesStatus;
+ }),[runs,runSearch,runModeFilter,runStatusFilter]);
+ const filteredSources=useMemo(()=>sources.filter((source:Data)=>{
+  const term=sourceSearch.trim().toLowerCase();
+  const matchesSearch=!term||[source.title,source.provider,source.doi,(source.authors||[]).join(" ")].some(value=>String(value||"").toLowerCase().includes(term));
+  return matchesSearch&&(sourceTypeFilter==="all"||source.source_type===sourceTypeFilter);
+ }),[sources,sourceSearch,sourceTypeFilter]);
  const navGroups=["WORKSPACE","EVIDENCE","QUALITY"];
 
  return <div className="shell">
