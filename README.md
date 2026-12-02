@@ -5,12 +5,12 @@
 
 
 <p>
-  <a href="https://autonomous-multi-agent-ai-research-lab-duf6guwddhqxlem6hvuzvq.streamlit.app/"><img src="https://img.shields.io/badge/App%20URL-Sign--in%20required-64748B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit app URL; sign-in currently required"></a>
+  <a href="https://autonomous-multi-agent-ai-research-lab-duf6guwddhqxlem6hvuzvq.streamlit.app/"><img src="https://img.shields.io/badge/Live%20App-Public%20Verified-16877F?style=for-the-badge&logo=streamlit&logoColor=white" alt="Public Streamlit application verified"></a>
   <a href="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions"><img src="https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions"></a>
 </p>
 
 <p>
-  <a href="https://autonomous-multi-agent-ai-research-lab-duf6guwddhqxlem6hvuzvq.streamlit.app/"><img src="https://img.shields.io/badge/Streamlit%20App%20URL-Sign--in%20required-64748B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit app URL; sign-in currently required"></a>
+  <a href="https://autonomous-multi-agent-ai-research-lab-duf6guwddhqxlem6hvuzvq.streamlit.app/"><img src="https://img.shields.io/badge/Streamlit%20App-Public%20Verified-16877F?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit app URL; sign-in currently required"></a>
   <a href="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions/workflows/ci.yml"><img src="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions/workflows/ci.yml/badge.svg" alt="Research Python CI"></a>
   <a href="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions/workflows/frontend.yml"><img src="https://github.com/trevorsixey-svg/autonomous-multi-agent-ai-research-lab/actions/workflows/frontend.yml/badge.svg" alt="Research Frontend CI"></a>
 </p>
