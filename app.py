@@ -606,6 +606,33 @@ html,body,[data-testid="stAppViewContainer"],[data-testid="stMain"],.stApp{color
 [data-testid="stDataFrame"],[data-testid="stTable"]{--gdg-text-dark:#26384D;--gdg-text-medium:#53657A;--gdg-bg-cell:#FFFFFF;--gdg-bg-header:#EDF3F9;--gdg-accent-color:#2878D0}
 [data-testid="stCode"] pre,[data-testid="stCode"] code{background:#14243A!important;color:#E7EFF8!important}
 
+
+/* Final accessibility guard: Streamlit form-submit buttons may not be nested
+   under .stButton, so target primary buttons globally rather than by wrapper. */
+button[kind="primary"],
+button[data-testid*="primary"],
+[data-testid="stBaseButton-primary"] {
+  background: #2878D0 !important;
+  background-image: linear-gradient(110deg, #2878D0, #174F91) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid #2878D0 !important;
+}
+button[kind="primary"] *,
+button[data-testid*="primary"] *,
+[data-testid="stBaseButton-primary"] * {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+button[kind="primary"]:hover,
+button[data-testid*="primary"]:hover,
+[data-testid="stBaseButton-primary"]:hover {
+  background: #174F91 !important;
+  background-image: linear-gradient(110deg, #1F6BBD, #123F78) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
 </style>
     """,
     unsafe_allow_html=True,
