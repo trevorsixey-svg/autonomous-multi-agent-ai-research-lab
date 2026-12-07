@@ -612,9 +612,18 @@ html,body,[data-testid="stAppViewContainer"],[data-testid="stMain"],.stApp{color
    under .stButton, so target primary buttons globally rather than by wrapper. */
 button[kind="primary"],
 button[data-testid*="primary"],
-[data-testid="stBaseButton-primary"],
-button[kind="primaryFormSubmit"],
-button[data-testid*="primaryFormSubmit"],
+[data-testid="stBaseButton-primary"] {
+  background: #2878D0 !important;
+  background-image: linear-gradient(110deg, #2878D0, #174F91) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid #2878D0 !important;
+}
+/* Form-submit buttons use a different kind and also match the secondary
+   button selector above, so include the wrapper for equal-or-higher specificity. */
+.stFormSubmitButton>button[kind="primaryFormSubmit"],
+.stFormSubmitButton>button[data-testid*="primaryFormSubmit"],
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"],
 [data-testid="stBaseButton-primaryFormSubmit"] {
   background: #2878D0 !important;
   background-image: linear-gradient(110deg, #2878D0, #174F91) !important;
@@ -625,8 +634,9 @@ button[data-testid*="primaryFormSubmit"],
 button[kind="primary"] *,
 button[data-testid*="primary"] *,
 [data-testid="stBaseButton-primary"] *,
-button[kind="primaryFormSubmit"] *,
-button[data-testid*="primaryFormSubmit"] *,
+.stFormSubmitButton>button[kind="primaryFormSubmit"] *,
+.stFormSubmitButton>button[data-testid*="primaryFormSubmit"] *,
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"] *,
 [data-testid="stBaseButton-primaryFormSubmit"] * {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
@@ -634,8 +644,9 @@ button[data-testid*="primaryFormSubmit"] *,
 button[kind="primary"]:hover,
 button[data-testid*="primary"]:hover,
 [data-testid="stBaseButton-primary"]:hover,
-button[kind="primaryFormSubmit"]:hover,
-button[data-testid*="primaryFormSubmit"]:hover,
+.stFormSubmitButton>button[kind="primaryFormSubmit"]:hover,
+.stFormSubmitButton>button[data-testid*="primaryFormSubmit"]:hover,
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"]:hover,
 [data-testid="stBaseButton-primaryFormSubmit"]:hover {
   background: #174F91 !important;
   background-image: linear-gradient(110deg, #1F6BBD, #123F78) !important;
