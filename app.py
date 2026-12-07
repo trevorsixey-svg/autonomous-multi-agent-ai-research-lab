@@ -607,7 +607,8 @@ html,body,[data-testid="stAppViewContainer"],[data-testid="stMain"],.stApp{color
 [data-testid="stCode"] pre,[data-testid="stCode"] code{background:#14243A!important;color:#E7EFF8!important}
 
 
-/* Final accessibility guard: Streamlit form-submit buttons may not be nested
+/* PORTFOLIO_PRIMARY_BUTTON_CONTRAST_V2: final accessibility guard. */
+/* Streamlit form-submit buttons may not be nested
    under .stButton, so target primary buttons globally rather than by wrapper. */
 button[kind="primary"],
 button[data-testid*="primary"],
