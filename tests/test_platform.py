@@ -1,3 +1,6 @@
+import sqlite3
+
+import pytest
 from fastapi.testclient import TestClient
 
 from research_lab.agents import CitationAuditAgent, ResearchPlannerAgent
@@ -232,3 +235,22 @@ def test_api_returns_not_found_for_unknown_run(monkeypatch):
     client = TestClient(api_module.app)
     response = client.get("/runs/unknown-run")
     assert response.status_code == 404
+
+
+
+def test_run_store_connection_context_closes_and_rolls_back(tmp_path):
+    store = RunStore(tmp_path / "connection-lifecycle.sqlite")
+
+    with store._connect() as connection:
+        connection.execute("CREATE TABLE rollback_probe (value TEXT)")
+
+    with pytest.raises(RuntimeError, match="force rollback"):
+        with store._connect() as connection:
+            connection.execute("INSERT INTO rollback_probe (value) VALUES (?)", ("uncommitted",))
+            raise RuntimeError("force rollback")
+
+    with store._connect() as verification:
+        assert verification.execute("SELECT COUNT(*) FROM rollback_probe").fetchone()[0] == 0
+
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        connection.execute("SELECT 1")
