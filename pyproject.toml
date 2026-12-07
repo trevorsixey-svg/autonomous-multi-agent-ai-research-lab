@@ -18,6 +18,9 @@ include = ["research_lab*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+  "error::ResourceWarning",
+]
 
 [tool.ruff]
 line-length = 100
