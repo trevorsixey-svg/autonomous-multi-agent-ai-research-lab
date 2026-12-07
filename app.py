@@ -612,7 +612,10 @@ html,body,[data-testid="stAppViewContainer"],[data-testid="stMain"],.stApp{color
    under .stButton, so target primary buttons globally rather than by wrapper. */
 button[kind="primary"],
 button[data-testid*="primary"],
-[data-testid="stBaseButton-primary"] {
+[data-testid="stBaseButton-primary"],
+button[kind="primaryFormSubmit"],
+button[data-testid*="primaryFormSubmit"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
   background: #2878D0 !important;
   background-image: linear-gradient(110deg, #2878D0, #174F91) !important;
   color: #FFFFFF !important;
@@ -621,13 +624,19 @@ button[data-testid*="primary"],
 }
 button[kind="primary"] *,
 button[data-testid*="primary"] *,
-[data-testid="stBaseButton-primary"] * {
+[data-testid="stBaseButton-primary"] *,
+button[kind="primaryFormSubmit"] *,
+button[data-testid*="primaryFormSubmit"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] * {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
 button[kind="primary"]:hover,
 button[data-testid*="primary"]:hover,
-[data-testid="stBaseButton-primary"]:hover {
+[data-testid="stBaseButton-primary"]:hover,
+button[kind="primaryFormSubmit"]:hover,
+button[data-testid*="primaryFormSubmit"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
   background: #174F91 !important;
   background-image: linear-gradient(110deg, #1F6BBD, #123F78) !important;
   color: #FFFFFF !important;
