@@ -33,7 +33,7 @@ indent-style = "space"
 
 [tool.coverage.run]
 branch = true
-source = ["."]
+source = ["research_lab"]
 omit = ["tests/*", "*/tests/*", ".venv/*", "*/site-packages/*"]
 
 [tool.coverage.report]
