@@ -188,3 +188,47 @@ def test_request_rejects_more_than_five_local_documents():
     except ValueError:
         return
     raise AssertionError("More than five local documents should be rejected.")
+
+
+
+def test_api_maps_validation_errors_to_unprocessable_entity(monkeypatch):
+    import research_lab.api as api_module
+
+    monkeypatch.setattr(
+        api_module,
+        "run_research",
+        lambda *args, **kwargs: (_ for _ in ()).throw(ValueError("invalid research input")),
+    )
+    client = TestClient(api_module.app)
+    response = client.post(
+        "/research",
+        json={"question": "How can evidence traceability be preserved?", "mode": "demo"},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "invalid research input"
+
+
+def test_api_maps_unexpected_workflow_errors_to_bad_gateway(monkeypatch):
+    import research_lab.api as api_module
+
+    monkeypatch.setattr(
+        api_module,
+        "run_research",
+        lambda *args, **kwargs: (_ for _ in ()).throw(TypeError("unexpected failure")),
+    )
+    client = TestClient(api_module.app)
+    response = client.post(
+        "/research",
+        json={"question": "How can evidence traceability be preserved?", "mode": "demo"},
+    )
+    assert response.status_code == 502
+    assert "Research workflow failed" in response.json()["detail"]
+
+
+def test_api_returns_not_found_for_unknown_run(monkeypatch):
+    import research_lab.api as api_module
+
+    monkeypatch.setattr(api_module.store, "get_report", lambda run_id: None)
+    client = TestClient(api_module.app)
+    response = client.get("/runs/unknown-run")
+    assert response.status_code == 404
